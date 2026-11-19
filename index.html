@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>건축사 3교시 스터디</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{
+  --bg:#e9e8e6; --card:#f4f3f1; --card2:#ffffff; --ink:#1d1d1b; --muted:#8a8884; --line:#dddbd7;
+  --orange:#e85d10; --pink:#e8a3a8; --empty:#dedcd8; --dark:#1b1b1a;
+  --p1bg:#fde3d2; --p1:#b2470c; --p2bg:#dcefe2; --p2:#24734a; --p3bg:#dfe8fa; --p3:#2f5aa8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:30px;font-weight:500;margin:0;letter-spacing:-.5px}
+.date-pill{font-size:12px;color:var(--muted);background:var(--card);border-radius:999px;padding:5px 12px;margin-left:10px;vertical-align:middle}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:12px;border-radius:999px;padding:7px 12px;background:var(--card);color:var(--ink);cursor:pointer;border:0}
+.pill.admin{background:var(--dark);color:#fff}
+.pill.sync{color:var(--muted);cursor:default}
+.pill.sync.warn{color:var(--orange)}
+.demo{background:#fff4d6;color:#7a5a00;border-radius:14px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:none}
+.demo.on{display:block}
+
+/* login */
+.login{max-width:380px;margin:8vh auto 0;background:var(--card);border-radius:22px;padding:26px}
+.login h2{margin:0 0 4px;font-size:22px;font-weight:600}
+.login p{margin:0 0 16px;color:var(--muted);font-size:13px}
+.field{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+.inp{width:100%;font:inherit;font-size:15px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.btn{font:inherit;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;background:var(--card2);color:var(--ink)}
+.btn.pri{background:var(--orange);color:#fff}
+.btn.dark{background:var(--dark);color:#fff}
+.btn.danger{background:#fbe3e3;color:#b3261e}
+.btn:disabled{opacity:.6;cursor:default}
+.login .btn{width:100%;margin-top:16px;font-size:15px}
+.err{color:#c0392b;font-size:13px;min-height:18px;margin-top:8px}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.stat{background:var(--card);border-radius:20px;padding:18px 18px 16px;position:relative;overflow:hidden;min-width:0}
+.stat.hero{background:radial-gradient(120% 120% at 100% 0%,#ffb066 0%,#e85d10 38%,#2a1408 100%);color:#fff}
+.stat .lbl{font-size:15px;margin-top:22px}
+.stat .val{font-size:28px;font-weight:600;margin-top:4px;letter-spacing:-.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .val small{font-size:14px;font-weight:500;color:var(--muted);margin-left:4px}
+.stat .sub{position:absolute;top:14px;right:14px;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.75);color:var(--muted)}
+.stat.hero .sub{background:rgba(255,255,255,.2);color:#fff}
+
+/* members */
+.members{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.mem{background:var(--card);border-radius:20px;padding:16px 16px 14px;min-width:0}
+.mem.me{box-shadow:inset 0 0 0 2px var(--ink)}
+.mem .top{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
+.mem .top i{width:10px;height:10px;border-radius:50%;flex:none}
+.mem .top .me-tag{font-size:10px;font-weight:500;background:var(--dark);color:#fff;border-radius:99px;padding:2px 7px}
+.mem .pct{font-size:26px;font-weight:600;margin:8px 0 6px;letter-spacing:-.5px}
+.mem .mbar{height:6px;border-radius:99px;background:var(--empty);overflow:hidden}
+.mem .mbar b{display:block;height:100%;border-radius:99px;transition:width .4s}
+.mem .meta{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+.mem .meta .late{color:#c0392b}
+
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.card{background:var(--card);border-radius:22px;padding:20px;min-width:0}
+.card h2{font-size:19px;font-weight:500;margin:0 0 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card h2 small{font-size:12px;color:var(--muted);font-weight:400}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{font-size:12px;border:0;border-radius:999px;padding:6px 11px;background:var(--card2);color:var(--muted);cursor:pointer}
+.chip.on{background:var(--orange);color:#fff}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .h{font-size:11px;color:var(--muted);text-align:center;padding:2px 0}
+.cal .d{min-height:74px;background:var(--card2);border-radius:10px;padding:5px 5px 6px;font-size:11px;color:var(--muted);position:relative;min-width:0}
+.cal .d.e{background:transparent}
+.cal .d.today{outline:2px solid var(--ink);outline-offset:-2px}
+.cal .d.exam{background:var(--dark);color:#fff}
+.cal .d.exam .tt{background:#fff;color:var(--dark)}
+.cal .tt{display:block;margin-top:4px;border-radius:6px;padding:3px 2px;text-align:center;font-weight:600;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .tt .s{display:none}
+.cal .dots{display:flex;gap:3px;justify-content:center;margin-top:5px;flex-wrap:wrap}
+.cal .dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid #cfcdc8}
+.cal .d.miss .tt{box-shadow:inset 0 0 0 1.5px #e57373}
+.t1{background:var(--p1bg);color:var(--p1)}.t2{background:var(--p2bg);color:var(--p2)}.t3{background:var(--p3bg);color:var(--p3)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.legend i.c{border-radius:50%}
+
+/* checklist matrix */
+.check{background:var(--dark);color:#fff}
+.check h2 .badge{font-size:12px;background:#8a6a1e;color:#fff;border-radius:999px;padding:3px 10px;font-weight:500}
+.check .chip{background:#2c2c2a;color:#bdbbb6}
+.check .chip.on{background:var(--orange);color:#fff}
+.mx{width:100%;border-collapse:collapse}
+.mx th{font-size:11px;font-weight:500;color:#9d9b96;padding:0 2px 8px;text-align:center}
+.mx th:first-child{text-align:left}
+.mx th .av{display:inline-block;padding:3px 8px;border-radius:99px;color:#fff;font-size:11px;white-space:nowrap}
+.mx th.mine .av{box-shadow:0 0 0 2px #fff}
+.mx td{border-top:1px solid #2a2a28;padding:9px 2px;text-align:center;vertical-align:middle}
+.mx td.it{text-align:left;padding-left:4px}
+.mx td.it b{display:block;font-size:14px;font-weight:500;white-space:nowrap}
+.mx td.it span{font-size:11px;color:#8d8b86}
+.mx tr.today td{background:#262624}
+.mx tr.today td:first-child{border-radius:10px 0 0 10px}
+.mx tr.today td:last-child{border-radius:0 10px 10px 0}
+.tag{font-size:10px;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:1px;font-weight:500}
+.tag.p1{background:#5a2a0d;color:#ffb48a}.tag.p2{background:#1f3d2a;color:#9fd8ae}.tag.p3{background:#1d2f4d;color:#a9c6f5}
+.ck{width:28px;height:28px;border-radius:50%;border:2px solid #4a4946;background:transparent;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:default;transition:transform .12s}
+.ck.can{cursor:pointer;border-color:#8a8884}
+.ck.can:hover{transform:scale(1.08)}
+.ck.late{border-color:#e57373}
+.ck.on::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.ck.busy{opacity:.5}
+.ed{border:0;background:#2c2c2a;color:#bdbbb6;border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer}
+.addrow{margin-top:12px;display:none}
+.admin-on .addrow{display:block}
+.note{font-size:12px;color:#8d8b86;margin-top:10px}
+
+/* modal / toast */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.on{display:flex}
+.modal .in{background:#fff;border-radius:18px;padding:22px;max-width:440px;width:100%;font-size:14px;line-height:1.5;max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 6px;font-weight:600}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.modal .row .sp{flex:1}
+.urow{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.urow .nm{flex:1;min-width:0}
+.urow .nm small{color:var(--muted)}
+.urow .inp{width:120px;padding:8px 10px;font-size:13px}
+.urow .btn{padding:8px 10px;font-size:13px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;font-size:13px;padding:9px 16px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:20;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .check{order:-1}
+  .grid{display:flex;flex-direction:column}
+  .grid>div{width:100%}
+  .stats,.members{grid-template-columns:repeat(2,minmax(0,1fr))}
+  h1{font-size:24px}
+}
+@media (max-width:520px){
+  .wrap{padding:18px 14px 50px}
+  .card{padding:16px}
+  .stat .val{font-size:22px}
+  .mem .pct{font-size:22px}
+  .cal{gap:3px}
+  .cal .d{min-height:58px;padding:3px}
+  .cal .tt{font-size:10px;padding:2px 1px}
+  .cal .tt .f{display:none}
+  .cal .tt .s{display:inline}
+  .stat .val small{display:block;margin:2px 0 0}
+  .cal .dots i{width:6px;height:6px;border-width:1px}
+  .ck{width:26px;height:26px}
+  .mx td.it b{font-size:13px}
+  .date-pill{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header>
+    <div><h1>건축사 3교시<span class="date-pill" id="today"></span></h1></div>
+    <div class="who" id="who"></div>
+  </header>
+  <div class="demo" id="demoBar">데모 모드예요. 아직 서버(API_URL)가 연결되지 않아 이 브라우저에만 저장됩니다. 아이디: seojeong · jaeseong · jin · seoyoung · admin / 비밀번호: 1234</div>
+
+  <!-- 로그인 -->
+  <section class="login" id="loginView" hidden>
+    <h2>스터디 체크리스트</h2>
+    <p>아이디(또는 이름)와 비밀번호로 로그인하세요.</p>
+    <label class="field" for="lid">아이디</label>
+    <input class="inp" id="lid" autocomplete="username" autocapitalize="off" spellcheck="false">
+    <label class="field" for="lpw">비밀번호</label>
+    <input class="inp" id="lpw" type="password" autocomplete="current-password">
+    <button class="btn pri" id="lbtn">로그인</button>
+    <div class="err" id="lerr"></div>
+  </section>
+
+  <!-- 본문 -->
+  <main id="app" hidden>
+    <section class="stats">
+      <div class="stat hero"><span class="sub" id="dday"></span><div class="lbl">시험까지</div><div class="val" id="daysLeft">-</div></div>
+      <div class="stat"><span class="sub" id="s2sub">나</span><div class="lbl" id="s2lbl">완료한 회차</div><div class="val" id="s2">-</div></div>
+      <div class="stat"><span class="sub">지난 일정</span><div class="lbl" id="s3lbl">밀린 회차</div><div class="val" id="s3">-</div></div>
+      <div class="stat"><span class="sub">다음</span><div class="lbl">다음 일정</div><div class="val" id="s4">-</div></div>
+    </section>
+
+    <section class="members" id="members"></section>
+
+    <div class="grid">
+      <div class="card">
+        <h2>스터디 달력 <small>점 = 완료한 사람</small></h2>
+        <div class="chips" id="calChips"></div>
+        <div class="cal" id="cal"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="card check" id="checkCard">
+        <h2>체크리스트 <span class="badge" id="listBadge"></span></h2>
+        <div class="chips" id="listChips"></div>
+        <table class="mx" id="mx"></table>
+        <div class="addrow"><button class="ed" id="addItem">+ 일정 추가</button></div>
+        <div class="note" id="listNote"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 일정 수정 (관리자) -->
+<div class="modal" id="itemModal">
+  <div class="in">
+    <h3 id="imTitle">일정 수정</h3>
+    <label class="field">날짜</label><input class="inp" id="imDate" type="date">
+    <label class="field">회차</label><input class="inp" id="imName" placeholder="예: 26년 2회">
+    <label class="field">단계</label>
+    <select class="inp" id="imPhase"><option value="1">1회독</option><option value="2">2회독</option><option value="3">마무리</option></select>
+    <label class="field">메모 (선택)</label><input class="inp" id="imNote" placeholder="예: 11/17에서 이동">
+    <div class="err" id="imErr"></div>
+    <div class="row"><button class="btn danger" id="imDel">삭제</button><span class="sp"></span><button class="btn" data-close>취소</button><button class="btn pri" id="imSave">저장</button></div>
+  </div>
+</div>
+
+<!-- 비밀번호 변경 -->
+<div class="modal" id="pwModal">
+  <div class="in">
+    <h3>비밀번호 변경</h3>
+    <label class="field">현재 비밀번호</label><input class="inp" id="pwOld" type="password" autocomplete="current-password">
+    <label class="field">새 비밀번호 (4자 이상)</label><input class="inp" id="pwNew" type="password" autocomplete="new-password">
+    <label class="field">새 비밀번호 확인</label><input class="inp" id="pwNew2" type="password" autocomplete="new-password">
+    <div class="err" id="pwErr"></div>
+    <div class="row"><button class="btn" data-close>취소</button><button class="btn pri" id="pwSave">변경</button></div>
+  </div>
+</div>
+
+<!-- 회원 관리 (관리자) -->
+<div class="modal" id="userModal">
+  <div class="in">
+    <h3>회원 관리</h3>
+    <div style="color:var(--muted);font-size:13px">비밀번호를 잊은 사람은 새 비밀번호를 정해 알려 주세요.</div>
+    <div id="userList"></div>
+    <div class="err" id="umErr"></div>
+    <div class="row"><button class="btn" data-close>닫기</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== 설정 ===================== */
+// Apps Script 웹 앱 URL (https://script.google.com/macros/s/..../exec). 비워 두면 데모 모드로 동작합니다.
+const API_URL = "https://script.google.com/macros/s/AKfycbynGAtdJs3gtrQtdMyGfB8LnOVtdOlv1aTFc4ygAj7Yx8DZqKMVCQz1s8s3_ZJ_1NqK/exec";
+/* ================================================ */
+
+const DEMO = !API_URL;
+const PHASE = {1:"1회독",2:"2회독",3:"마무리"};
+const COLORS = ["#e85d10","#2f9e5b","#3b74d8","#a052d6","#c2185b","#00838f","#6d4c41","#7c8b00"];
+const DOW = "일월화수목금토";
+const $ = id => document.getElementById(id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function safeGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function safeSet(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function parse(s){const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)}
+function md(s){const d=parse(s);return `${d.getMonth()+1}/${d.getDate()} (${DOW[d.getDay()]})`}
+const TODAY = ymd(new Date());
+
+let token = safeGet("study3Token");
+let D = null;               // 서버 데이터 {me, exam, users, schedule, progress}
+let calMonth = null, listMonth = null, editingId = null;
+let pending = 0, pollTimer = null;
+
+/* ---------------- 서버 호출 ---------------- */
+async function api(action, body={}){
+  if(DEMO) return demoApi(action, Object.assign({token}, body));
+  let r;
+  try{
+    r = await fetch(API_URL, {method:"POST", body: JSON.stringify(Object.assign({action, token}, body))});
+  }catch(e){ throw Object.assign(new Error("인터넷 연결을 확인해 주세요."), {code:"NET"}); }
+  let j;
+  try{ j = await r.json(); }catch(e){ throw Object.assign(new Error("서버 응답을 읽지 못했어요. 배포 설정(액세스: 모든 사용자)을 확인해 주세요."), {code:"NET"}); }
+  if(!j.ok) throw Object.assign(new Error(j.error||"오류가 생겼어요."), {code:j.code||""});
+  return j;
+}
+
+/* ---------------- 로그인 ---------------- */
+async function boot(){
+  $("demoBar").classList.toggle("on", DEMO);
+  const t=new Date(); $("today").textContent=`${t.getFullYear()}.${t.getMonth()+1}.${t.getDate()} (${DOW[t.getDay()]})`;
+  if(!token){ showLogin(); return; }
+  setWho("불러오는 중…");
+  try{ setData(await api("data")); showApp(); }
+  catch(e){ if(e.code==="AUTH"){ logout(e.message); } else { showLogin(e.message); } }
+}
+function showLogin(msg){
+  $("app").hidden=true; $("loginView").hidden=false; $("who").innerHTML="";
+  $("lerr").textContent=msg||""; setTimeout(()=>$("lid").focus(),50);
+}
+function showApp(){ $("loginView").hidden=true; $("app").hidden=false; render(); startPoll(); }
+async function doLogin(){
+  const id=$("lid").value.trim(), pw=$("lpw").value;
+  if(!id||!pw){ $("lerr").textContent="아이디와 비밀번호를 입력해 주세요."; return; }
+  $("lbtn").disabled=true; $("lerr").textContent="확인 중…";
+  try{
+    const r=await api("login",{id,pw});
+    token=r.token; safeSet("study3Token",token);
+    setData(await api("data")); $("lpw").value=""; $("lerr").textContent="";
+    showApp(); toast(`${D.me.name}님, 반가워요`);
+  }catch(e){ $("lerr").textContent=e.message; }
+  $("lbtn").disabled=false;
+}
+function logout(msg){
+  token=null; safeSet("study3Token",null); D=null; clearInterval(pollTimer); showLogin(msg||"");
+}
+
+/* ---------------- 데이터 ---------------- */
+function setData(j){
+  D={me:j.me, exam:j.exam, users:j.users, schedule:j.schedule, progress:j.progress||{}};
+  const months=monthList();
+  const cur=D.schedule.find(i=>i.d>=TODAY);
+  const def=cur?cur.d.slice(0,7):(months[months.length-1]||TODAY.slice(0,7));
+  if(!months.includes(calMonth)) calMonth=months.includes(TODAY.slice(0,7))?TODAY.slice(0,7):def;
+  if(!months.includes(listMonth)) listMonth=def;
+}
+function members(){ return D.users.filter(u=>u.role!=="admin"); }
+function color(uid){ const i=members().findIndex(u=>u.id===uid); return COLORS[(i<0?0:i)%COLORS.length]; }
+function short(n){ return n.length>=3?n.slice(-2):n; }
+function shortT(t){ return String(t).replace(/(\d+)\s*년\s*(\d+)\s*회/,"$1-$2").replace(/^(\d{2})\s*년$/,"20$1"); }
+function isAdmin(){ return D.me.role==="admin"; }
+function canEdit(uid){ return isAdmin()||D.me.id===uid; }
+function doneOf(uid){ return D.progress[uid]||{}; }
+function monthList(){
+  const s=new Set(D.schedule.map(i=>i.d.slice(0,7))); s.add(D.exam.slice(0,7));
+  return [...s].sort();
+}
+function mLabel(ym){ const [y,m]=ym.split("-").map(Number); return m+"월"; }
+function statOf(uid){
+  const done=doneOf(uid), items=D.schedule;
+  const n=items.filter(i=>done[i.id]).length;
+  const late=items.filter(i=>i.d<TODAY&&!done[i.id]).length;
+  const last=Object.values(done).sort().pop()||"";
+  return {n, total:items.length, late, last, pct: items.length?Math.round(n/items.length*100):0};
+}
+
+/* ---------------- 그리기 ---------------- */
+function setWho(txt){ $("who").innerHTML=`<span class="pill sync">${esc(txt)}</span>`; }
+function render(){
+  if(!D) return;
+  document.body.classList.toggle("admin-on", isAdmin());
+  // header
+  let w = `<span class="pill sync" id="sync">${pending?"저장 중…":"저장됨"}</span>`;
+  if(isAdmin()) w+=`<button class="pill admin" id="btnUsers">관리자 · 회원 관리</button>`;
+  else w+=`<span class="pill" style="cursor:default"><b>${esc(D.me.name)}</b>님</span>`;
+  w+=`<button class="pill" id="btnPw">비밀번호 변경</button><button class="pill" id="btnOut">로그아웃</button>`;
+  $("who").innerHTML=w;
+  $("btnOut").onclick=()=>logout();
+  $("btnPw").onclick=()=>openModal("pwModal");
+  if($("btnUsers")) $("btnUsers").onclick=openUsers;
+
+  // stats
+  const left=Math.round((parse(D.exam)-parse(TODAY))/864e5);
+  $("daysLeft").textContent=left>0?left+"일":left===0?"오늘":"끝";
+  $("dday").textContent=left>0?"D-"+left:"D-day";
+  const ms=members();
+  if(isAdmin()){
+    const sts=ms.map(u=>statOf(u.id));
+    const avg=sts.length?Math.round(sts.reduce((a,s)=>a+s.pct,0)/sts.length):0;
+    $("s2sub").textContent="전체"; $("s2lbl").textContent="평균 완성도"; $("s2").innerHTML=`${avg}%`;
+    $("s3lbl").textContent="밀린 회차 합계"; $("s3").innerHTML=`${sts.reduce((a,s)=>a+s.late,0)}<small>개</small>`;
+  }else{
+    const s=statOf(D.me.id);
+    $("s2sub").textContent="나"; $("s2lbl").textContent="완료한 회차"; $("s2").innerHTML=`${s.n}<small>/ ${s.total}</small>`;
+    $("s3lbl").textContent="밀린 회차"; $("s3").innerHTML=`${s.late}<small>개</small>`;
+  }
+  const nx=D.schedule.find(i=>i.d>=TODAY);
+  $("s4").innerHTML=nx?`${esc(nx.t)}<small>${md(nx.d)}</small>`:"없음";
+
+  // members
+  $("members").innerHTML=ms.map(u=>{
+    const s=statOf(u.id), c=color(u.id), me=u.id===D.me.id;
+    return `<div class="mem ${me?"me":""}">
+      <div class="top"><i style="background:${c}"></i>${esc(u.name)}${me?'<span class="me-tag">나</span>':""}</div>
+      <div class="pct">${s.pct}%</div>
+      <div class="mbar"><b style="width:${s.pct}%;background:${c}"></b></div>
+      <div class="meta">완료 ${s.n}/${s.total} · <span class="${s.late?"late":""}">밀림 ${s.late}</span><br>최근 체크 ${s.last?md(s.last):"없음"}</div>
+    </div>`;
+  }).join("");
+
+  renderCal(); renderList();
+}
+
+function renderCal(){
+  const months=monthList();
+  $("calChips").innerHTML=months.map(m=>`<button class="chip ${m===calMonth?"on":""}" data-cal="${m}">${mLabel(m)}</button>`).join("");
+  const [y,mo]=calMonth.split("-").map(Number);
+  const first=new Date(y,mo-1,1).getDay(), days=new Date(y,mo,0).getDate();
+  const byDay={}; for(const it of D.schedule)(byDay[it.d]=byDay[it.d]||[]).push(it);
+  const ms=members();
+  let h=[..."일월화수목금토"].map(w=>`<div class="h">${w}</div>`).join("");
+  for(let i=0;i<first;i++) h+=`<div class="d e"></div>`;
+  for(let k=1;k<=days;k++){
+    const key=`${y}-${String(mo).padStart(2,"0")}-${String(k).padStart(2,"0")}`;
+    const its=byDay[key]||[];
+    let cls="d"; if(key===TODAY) cls+=" today"; if(key===D.exam) cls+=" exam";
+    let inner=`${k}`;
+    if(key===D.exam) inner+=`<span class="tt">시험</span>`;
+    for(const it of its){
+      const allDone=ms.every(u=>doneOf(u.id)[it.id]);
+      if(key<TODAY&&!allDone) cls+=" miss";
+      inner+=`<span class="tt t${it.p}" title="${esc(it.t)} · ${PHASE[it.p]}${it.n?" · "+esc(it.n):""}"><span class="f">${esc(it.t)}</span><span class="s">${esc(shortT(it.t))}</span></span>`;
+      inner+=`<span class="dots">${ms.map(u=>{const d=doneOf(u.id)[it.id];const c=color(u.id);
+        return `<i title="${esc(u.name)}${d?" 완료 "+md(d):" 미완료"}" style="${d?`background:${c};border-color:${c}`:""}"></i>`}).join("")}</span>`;
+    }
+    h+=`<div class="${cls}">${inner}</div>`;
+  }
+  $("cal").innerHTML=h;
+  $("legend").innerHTML=`<span><i class="t1"></i>1회독</span><span><i class="t2"></i>2회독</span><span><i class="t3"></i>마무리</span><span><i style="background:var(--dark)"></i>시험</span>`+
+    ms.map(u=>`<span><i class="c" style="background:${color(u.id)}"></i>${esc(u.name)}</span>`).join("");
+}
+
+function renderList(){
+  const months=monthList().filter(m=>D.schedule.some(i=>i.d.slice(0,7)===m));
+  if(!months.includes(listMonth)) listMonth=months[0]||listMonth;
+  $("listChips").innerHTML=months.map(m=>`<button class="chip ${m===listMonth?"on":""}" data-list="${m}">${mLabel(m)}</button>`).join("");
+  const items=D.schedule.filter(i=>i.d.slice(0,7)===listMonth);
+  const ms=members();
+  const mine=isAdmin()?null:D.me.id;
+  const myDone=mine?items.filter(i=>doneOf(mine)[i.id]).length:items.reduce((a,i)=>a+ms.filter(u=>doneOf(u.id)[i.id]).length,0);
+  const tot=mine?items.length:items.length*ms.length;
+  $("listBadge").textContent=`${mine?"내 완료":"전체 완료"} ${myDone}/${tot}`;
+  let h=`<tr><th>회차</th>${ms.map(u=>`<th class="${u.id===D.me.id?"mine":""}"><span class="av" style="background:${color(u.id)}">${esc(short(u.name))}</span></th>`).join("")}${isAdmin()?"<th></th>":""}</tr>`;
+  for(const it of items){
+    h+=`<tr class="${it.d===TODAY?"today":""}"><td class="it"><b>${esc(it.t)}<span class="tag p${it.p}">${PHASE[it.p]}</span></b><span>${md(it.d)}${it.n?" · "+esc(it.n):""}</span></td>`;
+    for(const u of ms){
+      const d=doneOf(u.id)[it.id], can=canEdit(u.id), c=color(u.id);
+      const late=!d&&it.d<TODAY;
+      const ttl=`${u.name} · ${d?md(d)+" 완료":"미완료"}${can?" (눌러서 변경)":""}`;
+      h+=`<td><button class="ck ${d?"on":""} ${can?"can":""} ${late?"late":""}" ${can?"":"disabled"} data-u="${esc(u.id)}" data-i="${esc(it.id)}" title="${esc(ttl)}" aria-label="${esc(ttl)}" style="${d?`background:${c};border-color:${c}`:""}"></button></td>`;
+    }
+    if(isAdmin()) h+=`<td><button class="ed" data-edit="${esc(it.id)}">수정</button></td>`;
+    h+=`</tr>`;
+  }
+  if(!items.length) h+=`<tr><td class="it" colspan="${ms.length+2}"><span>이 달에는 일정이 없어요.</span></td></tr>`;
+  $("mx").innerHTML=h;
+  $("listNote").textContent=isAdmin()?"관리자 모드: 모든 사람의 체크와 일정을 수정할 수 있어요.":"내 칸만 눌러서 체크할 수 있어요. 다른 사람 칸은 보기만 됩니다.";
+}
+
+/* ---------------- 체크 ---------------- */
+async function toggle(uid, itemId, btn){
+  if(!canEdit(uid)) return;
+  const prog=D.progress[uid]=D.progress[uid]||{};
+  const was=prog[itemId];
+  if(was) delete prog[itemId]; else prog[itemId]=TODAY;
+  pending++; render();
+  try{
+    const j=await api("toggle",{user:uid,item:itemId,done:!was,date:TODAY});
+    pending--;
+    if(!pending){ setData(j); }
+    render();
+  }catch(e){
+    pending--;
+    if(was) prog[itemId]=was; else delete prog[itemId];
+    render(); toast(e.message);
+    if(e.code==="AUTH") logout(e.message);
+  }
+}
+
+/* ---------------- 관리자: 일정 ---------------- */
+function openItem(id){
+  editingId=id||null;
+  const it=id?D.schedule.find(i=>i.id===id):{d:TODAY,t:"",p:1,n:""};
+  $("imTitle").textContent=id?"일정 수정":"일정 추가";
+  $("imDate").value=it.d; $("imName").value=it.t; $("imPhase").value=String(it.p); $("imNote").value=it.n||"";
+  $("imDel").hidden=!id; $("imErr").textContent="";
+  openModal("itemModal");
+}
+async function saveItem(){
+  const item={id:editingId,d:$("imDate").value,t:$("imName").value.trim(),p:Number($("imPhase").value),n:$("imNote").value.trim()};
+  if(!item.d||!item.t){ $("imErr").textContent="날짜와 회차를 입력해 주세요."; return; }
+  $("imErr").textContent="저장 중…";
+  try{ setData(await api("saveItem",{item})); listMonth=item.d.slice(0,7); calMonth=listMonth; closeModals(); render(); toast("일정을 저장했어요"); }
+  catch(e){ $("imErr").textContent=e.message; }
+}
+async function deleteItem(){
+  if(!editingId) return;
+  const it=D.schedule.find(i=>i.id===editingId);
+  if(!confirm(`'${it?it.t:""}' 일정을 지울까요? 이 일정의 체크 기록도 함께 지워집니다.`)) return;
+  try{ setData(await api("deleteItem",{id:editingId})); closeModals(); render(); toast("일정을 지웠어요"); }
+  catch(e){ $("imErr").textContent=e.message; }
+}
+
+/* ---------------- 비밀번호 ---------------- */
+async function changePw(){
+  const o=$("pwOld").value, n=$("pwNew").value, n2=$("pwNew2").value;
+  if(n.length<4){ $("pwErr").textContent="새 비밀번호는 4자 이상으로 정해 주세요."; return; }
+  if(n!==n2){ $("pwErr").textContent="새 비밀번호가 서로 달라요."; return; }
+  $("pwErr").textContent="변경 중…";
+  try{ const r=await api("changePassword",{oldPw:o,newPw:n}); token=r.token; safeSet("study3Token",token);
+       ["pwOld","pwNew","pwNew2"].forEach(i=>$(i).value=""); closeModals(); toast("비밀번호를 바꿨어요"); }
+  catch(e){ $("pwErr").textContent=e.message; }
+}
+function openUsers(){
+  $("umErr").textContent="";
+  $("userList").innerHTML=D.users.map(u=>`<div class="urow"><div class="nm">${esc(u.name)} <small>${esc(u.id)}${u.role==="admin"?" · 관리자":""}</small></div>
+    <input class="inp" type="text" placeholder="새 비밀번호" data-pwfor="${esc(u.id)}"><button class="btn dark" data-reset="${esc(u.id)}">변경</button></div>`).join("");
+  openModal("userModal");
+}
+async function resetPw(uid){
+  const inp=document.querySelector(`[data-pwfor="${CSS.escape(uid)}"]`); const v=inp.value.trim();
+  if(v.length<4){ $("umErr").textContent="비밀번호는 4자 이상으로 정해 주세요."; return; }
+  $("umErr").textContent="변경 중…";
+  try{ await api("resetPassword",{user:uid,newPw:v}); inp.value=""; $("umErr").textContent="";
+       toast(`${D.users.find(u=>u.id===uid).name}님 비밀번호를 바꿨어요`); if(uid===D.me.id) logout("비밀번호가 바뀌어 다시 로그인해 주세요."); }
+  catch(e){ $("umErr").textContent=e.message; }
+}
+
+/* ---------------- 공통 ---------------- */
+function openModal(id){ document.querySelectorAll(".modal .err").forEach(e=>e.textContent=""); $(id).classList.add("on"); }
+function closeModals(){ document.querySelectorAll(".modal").forEach(m=>m.classList.remove("on")); }
+function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),2400); }
+async function refresh(){
+  if(!token||!D||pending||document.visibilityState!=="visible") return;
+  try{ const j=await api("data"); if(!pending){ setData(j); render(); } }
+  catch(e){ if(e.code==="AUTH") logout(e.message); }
+}
+function startPoll(){ clearInterval(pollTimer); pollTimer=setInterval(refresh, 45000); }
+
+document.addEventListener("click",e=>{
+  const ck=e.target.closest(".ck[data-u]"); if(ck&&!ck.disabled){ toggle(ck.dataset.u, ck.dataset.i, ck); return; }
+  const c=e.target.closest("[data-cal]"); if(c){ calMonth=c.dataset.cal; renderCal(); return; }
+  const l=e.target.closest("[data-list]"); if(l){ listMonth=l.dataset.list; renderList(); return; }
+  const ed=e.target.closest("[data-edit]"); if(ed){ openItem(ed.dataset.edit); return; }
+  const rs=e.target.closest("[data-reset]"); if(rs){ resetPw(rs.dataset.reset); return; }
+  if(e.target.closest("[data-close]")||e.target.classList.contains("modal")){ closeModals(); return; }
+});
+$("lbtn").onclick=doLogin;
+$("lpw").addEventListener("keydown",e=>{ if(e.key==="Enter") doLogin(); });
+$("lid").addEventListener("keydown",e=>{ if(e.key==="Enter") $("lpw").focus(); });
+$("addItem").onclick=()=>openItem(null);
+$("imSave").onclick=saveItem; $("imDel").onclick=deleteItem; $("pwSave").onclick=changePw;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModals(); });
+document.addEventListener("visibilitychange",refresh);
+
+/* ---------------- 데모 모드 (서버 연결 전 미리보기) ---------------- */
+const DEMO_USERS=[["seojeong","윤서정","member"],["jaeseong","유재성","member"],["jin","김진","member"],["seoyoung","이서영","member"],["admin","관리자","admin"]];
+const DEMO_SCHEDULE=[["2026-11-17","26년 2회",1],["2026-11-20","26년 1회",1],["2026-11-24","25년 2회",1],["2026-11-27","25년 1회",1],
+ ["2026-12-01","24년 2회",1],["2026-12-04","24년 1회",1],["2026-12-08","23년 2회",1],["2026-12-11","23년 1회",1],["2026-12-15","22년 2회",1],["2026-12-18","22년 1회",1],
+ ["2026-12-22","21년 2회",1],["2026-12-25","21년 1회",1],["2026-12-29","20년 2회",1],["2027-01-01","20년 1회",1],["2027-01-05","19년",1],
+ ["2027-01-08","22년 1회",2],["2027-01-12","22년 2회",2],["2027-01-15","23년 1회",2],["2027-01-19","23년 2회",2],["2027-01-22","24년 1회",2],["2027-01-26","24년 2회",2],
+ ["2027-01-29","25년 1회",2],["2027-02-02","25년 2회",2],["2027-02-05","26년 1회",2],["2027-02-09","26년 2회",2],
+ ["2027-02-12","24년 1회",3],["2027-02-16","24년 2회",3],["2027-02-19","25년 1회",3],["2027-02-23","25년 2회",3],["2027-02-26","26년 1회",3],["2027-03-02","26년 2회",3]];
+let demoMem=null;
+function demoState(){
+  if(demoMem) return demoMem;
+  let s=null; try{ s=JSON.parse(safeGet("study3Demo")||"null"); }catch(e){}
+  if(!s){
+    s={users:DEMO_USERS.map(([id,name,role])=>({id,name,role,pw:"1234"})),
+       schedule:DEMO_SCHEDULE.map(([d,t,p],i)=>({id:"q"+String(i+1).padStart(2,"0"),d,t,p,n:""})),
+       progress:{seojeong:{q01:"2026-11-17",q02:"2026-11-20"},jaeseong:{q01:"2026-11-18"},jin:{q01:"2026-11-17",q02:"2026-11-20"},seoyoung:{}}};
+  }
+  return demoMem=s;
+}
+function demoSave(){ safeSet("study3Demo", JSON.stringify(demoMem)); }
+async function demoApi(action, b){
+  await new Promise(r=>setTimeout(r,150));
+  const s=demoState();
+  const fail=(m,code)=>{throw Object.assign(new Error(m),{code:code||""})};
+  const pub=u=>({id:u.id,name:u.name,role:u.role});
+  const auth=()=>{ const u=s.users.find(x=>"demo."+x.id+"."+x.pw===b.token); if(!u) fail("로그인이 필요해요.","AUTH"); return u; };
+  const payload=me=>({ok:true,me:pub(me),exam:"2027-03-05",users:s.users.map(pub),
+      schedule:s.schedule.slice().sort((a,c)=>a.d<c.d?-1:a.d>c.d?1:0),progress:JSON.parse(JSON.stringify(s.progress))});
+  if(action==="login"){ const u=s.users.find(x=>x.id===String(b.id).toLowerCase()||x.name===b.id); if(!u||u.pw!==b.pw) fail("아이디 또는 비밀번호가 맞지 않아요."); return {ok:true,token:"demo."+u.id+"."+u.pw,me:pub(u)}; }
+  const me=auth();
+  if(action==="data") return payload(me);
+  if(action==="toggle"){
+    if(me.role!=="admin"&&me.id!==b.user) fail("본인 체크리스트만 수정할 수 있어요.");
+    const p=s.progress[b.user]=s.progress[b.user]||{}; if(b.done) p[b.item]=b.date; else delete p[b.item];
+    demoSave(); return payload(me);
+  }
+  if(action==="changePassword"){ if(b.oldPw!==me.pw) fail("현재 비밀번호가 맞지 않아요."); me.pw=b.newPw; demoSave(); return {ok:true,token:"demo."+me.id+"."+me.pw,me:pub(me)}; }
+  if(me.role!=="admin") fail("관리자만 할 수 있어요.");
+  if(action==="resetPassword"){ const u=s.users.find(x=>x.id===b.user); u.pw=b.newPw; demoSave(); return {ok:true}; }
+  if(action==="saveItem"){ const it=b.item; if(it.id){ Object.assign(s.schedule.find(x=>x.id===it.id),{d:it.d,t:it.t,p:it.p,n:it.n}); } else s.schedule.push({id:"q"+Date.now().toString(36),d:it.d,t:it.t,p:it.p,n:it.n}); demoSave(); return payload(me); }
+  if(action==="deleteItem"){ s.schedule=s.schedule.filter(x=>x.id!==b.id); for(const u in s.progress) delete s.progress[u][b.id]; demoSave(); return payload(me); }
+  fail("알 수 없는 요청");
+}
+
+boot();
+</script>
+</body>
+</html>
