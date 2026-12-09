@@ -19,6 +19,7 @@ const MEMBERS = [
   { id: 'jaeseong', name: '유재성', role: 'member' },
   { id: 'jin',      name: '김진',   role: 'member' },
   { id: 'seoyoung', name: '이서영', role: 'member' },
+  { id: 'sanghyeok', name: '상혁',   role: 'member' },
   { id: 'admin',    name: '관리자', role: 'admin'  },
 ];
 
