@@ -170,7 +170,7 @@ h1{font-size:30px;font-weight:500;margin:0;letter-spacing:-.5px}
     <div><h1>건축사 3교시<span class="date-pill" id="today"></span></h1></div>
     <div class="who" id="who"></div>
   </header>
-  <div class="demo" id="demoBar">데모 모드예요. 아직 서버(API_URL)가 연결되지 않아 이 브라우저에만 저장됩니다. 아이디: seojeong · jaeseong · jin · seoyoung · sanghyeok · admin / 비밀번호: 1234</div>
+  <div class="demo" id="demoBar">데모 모드예요. 아직 서버(API_URL)가 연결되지 않아 이 브라우저에만 저장됩니다. 아이디: jaeseong · jin · seoyoung · sanghyeok · admin / 비밀번호: 1234</div>
 
   <!-- 로그인 -->
   <section class="login" id="loginView" hidden>
@@ -548,7 +548,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeModals(); });
 document.addEventListener("visibilitychange",refresh);
 
 /* ---------------- 데모 모드 (서버 연결 전 미리보기) ---------------- */
-const DEMO_USERS=[["seojeong","윤서정","member"],["jaeseong","유재성","member"],["jin","김진","member"],["seoyoung","이서영","member"],["sanghyeok","상혁","member"],["admin","관리자","admin"]];
+const DEMO_USERS=[["jaeseong","유재성","member"],["jin","김진","member"],["seoyoung","이서영","member"],["sanghyeok","상혁","member"],["admin","관리자","admin"]];
 const DEMO_SCHEDULE=[["2026-11-17","26년 2회",1],["2026-11-20","26년 1회",1],["2026-11-24","25년 2회",1],["2026-11-27","25년 1회",1],
  ["2026-12-01","24년 2회",1],["2026-12-04","24년 1회",1],["2026-12-08","23년 2회",1],["2026-12-11","23년 1회",1],["2026-12-15","22년 2회",1],["2026-12-18","22년 1회",1],
  ["2026-12-22","21년 2회",1],["2026-12-25","21년 1회",1],["2026-12-29","20년 2회",1],["2027-01-01","20년 1회",1],["2027-01-05","19년",1],
@@ -562,7 +562,7 @@ function demoState(){
   if(!s){
     s={users:DEMO_USERS.map(([id,name,role])=>({id,name,role,pw:"1234"})),
        schedule:DEMO_SCHEDULE.map(([d,t,p],i)=>({id:"q"+String(i+1).padStart(2,"0"),d,t,p,n:""})),
-       progress:{seojeong:{q01:"2026-11-17",q02:"2026-11-20"},jaeseong:{q01:"2026-11-18"},jin:{q01:"2026-11-17",q02:"2026-11-20"},seoyoung:{},sanghyeok:{}}};
+       progress:{jaeseong:{q01:"2026-11-18"},jin:{q01:"2026-11-17",q02:"2026-11-20"},seoyoung:{},sanghyeok:{}}};
   }
   return demoMem=s;
 }

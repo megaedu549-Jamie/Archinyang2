@@ -15,7 +15,6 @@ const TOKEN_DAYS = 60;            // 로그인 유지 기간(일)
 
 // setup() 때 한 번만 사용됩니다. 이후 사람 추가/수정은 [users] 시트에서 해도 됩니다.
 const MEMBERS = [
-  { id: 'seojeong', name: '윤서정', role: 'member' },
   { id: 'jaeseong', name: '유재성', role: 'member' },
   { id: 'jin',      name: '김진',   role: 'member' },
   { id: 'seoyoung', name: '이서영', role: 'member' },
